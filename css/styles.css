@@ -812,8 +812,9 @@ main > .note {
     background-color: var(--bg);
     background-image:
         linear-gradient(to right, var(--line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--line) 1px, transparent 1px);
-    background-size: calc(100% / 12) 100%, 100% calc(100% / 6);
+        linear-gradient(to bottom, var(--line) 1px, transparent 1px),
+        url("world.svg");
+    background-size: calc(100% / 12) 100%, 100% calc(100% / 6), 100% 100%;
 }
 
 /* equator */
