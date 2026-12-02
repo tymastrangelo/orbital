@@ -32,10 +32,14 @@ function showWatchlist() {
 
     watchItems.forEach(function (item) {
         let d = new Date(item.date + "T12:00:00");
-        let typeLabel = item.type === "iss" ? "ISS" : item.type.charAt(0).toUpperCase() + item.type.slice(1);
+        // these go into class names and onclick, so only let known values through (the backend checks them too)
+        let id = Number(item.watchItemId);
+        let status = ["good", "warn", "bad"].includes(item.badgeStatus) ? item.badgeStatus : "warn";
+        let type = ["launch", "asteroid", "iss"].includes(item.type) ? item.type : "launch";
+        let typeLabel = type === "iss" ? "ISS" : type.charAt(0).toUpperCase() + type.slice(1);
 
         let li = document.createElement("li");
-        li.className = "watch-item saved-item watch-" + item.type;
+        li.className = "watch-item saved-item watch-" + type;
         li.innerHTML = `
             <div class="watch-date"><span class="watch-day">${pad(d.getDate())}</span><span class="watch-month">${monthNames[d.getMonth()]}</span></div>
             <div class="watch-card">
@@ -46,9 +50,9 @@ function showWatchlist() {
                     ${item.note ? '<p class="watch-note">Note: ' + escapeHtml(item.note) + '</p>' : ""}
                 </div>
                 <div class="watch-actions">
-                    <span class="badge status-${item.badgeStatus}">${escapeHtml(item.badge)}</span>
-                    <button type="button" class="btn-ghost" onclick="editNote(${item.watchItemId})">Note</button>
-                    <button type="button" class="btn-ghost btn-remove" onclick="removeItem(${item.watchItemId})">Remove</button>
+                    <span class="badge status-${status}">${escapeHtml(item.badge)}</span>
+                    <button type="button" class="btn-ghost" onclick="editNote(${id})">Note</button>
+                    <button type="button" class="btn-ghost btn-remove" onclick="removeItem(${id})">Remove</button>
                 </div>
             </div>
         `;
