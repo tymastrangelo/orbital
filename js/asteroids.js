@@ -1,6 +1,6 @@
 // Asteroids page (asteroids.html)
 
-let asteroids = asteroidList;
+let asteroids = [];
 
 
 function showStats() {
@@ -83,5 +83,16 @@ function showCards() {
 document.getElementById("neo-search").addEventListener("input", showCards);
 document.getElementById("neo-search-btn").addEventListener("click", showCards);
 
-showStats();
-showCards();
+async function loadAsteroids() {
+    try {
+        asteroids = await api("GET", "/asteroids");
+    } catch (error) {
+        showLoadError(error);
+        return;
+    }
+
+    showStats();
+    showCards();
+}
+
+loadAsteroids();

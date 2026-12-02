@@ -1,6 +1,6 @@
 // Launches page (launches.html)
 
-let launches = launchList;
+let launches = [];
 let activeProvider = "All";
 let savedIds = [];
 
@@ -99,9 +99,9 @@ function showTable() {
 }
 
 
-// this will be POST /watchitem once the backend exists
+// POST /watchitem
 // no watchItemId in the body, the backend makes that (same as createStudent)
-function saveLaunch(id, button) {
+async function saveLaunch(id, button) {
     let launch = launches.find(function (l) {
         return l.launchId === id;
     });
@@ -126,17 +126,42 @@ function saveLaunch(id, button) {
         badgeStatus: badgeStatus,
         note: ""
     };
-    console.log("POST /watchitem", body);
+
+    button.disabled = true;
+    try {
+        await api("POST", "/watchitem", body);
+    } catch (error) {
+        button.disabled = false;
+        alert("Could not save to your watchlist: " + error.message);
+        return;
+    }
 
     savedIds.push(id);
     button.textContent = "Saved";
-    button.disabled = true;
 }
 
 
 document.getElementById("launch-search").addEventListener("input", showTable);
 document.getElementById("search-btn").addEventListener("click", showTable);
 
-showStats();
-buildChips();
-showTable();
+async function loadLaunches() {
+    try {
+        launches = await api("GET", "/launches");
+        // launches already on the watchlist show as Saved
+        let watchItems = await api("GET", "/watchitems");
+        savedIds = watchItems.filter(function (w) {
+            return w.type === "launch";
+        }).map(function (w) {
+            return w.refId;
+        });
+    } catch (error) {
+        showLoadError(error);
+        return;
+    }
+
+    showStats();
+    buildChips();
+    showTable();
+}
+
+loadLaunches();

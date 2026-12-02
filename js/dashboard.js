@@ -1,8 +1,9 @@
 // Dashboard page (index.html)
-// builds every panel from the mock data in mock-data.js
+// builds every panel from the API (launches, iss, asteroids, spaceweather, apod)
 
 let stageNames = ["Static fire", "Rollout", "Prop load", "Liftoff", "Orbit"];
 let nextLaunch;
+let launchList, issLocation, asteroidList, spaceWeather, apod;
 
 
 // ---- next launch ----
@@ -132,8 +133,25 @@ function showApod() {
 }
 
 
-showNextLaunch();
-showIss();
-showAsteroids();
-showWeather();
-showApod();
+async function loadDashboard() {
+    try {
+        [launchList, issLocation, asteroidList, spaceWeather, apod] = await Promise.all([
+            api("GET", "/launches"),
+            api("GET", "/iss"),
+            api("GET", "/asteroids"),
+            api("GET", "/spaceweather"),
+            api("GET", "/apod")
+        ]);
+    } catch (error) {
+        showLoadError(error);
+        return;
+    }
+
+    showNextLaunch();
+    showIss();
+    showAsteroids();
+    showWeather();
+    showApod();
+}
+
+loadDashboard();

@@ -1,5 +1,42 @@
 // stuff every page uses
 
+// Where the API lives. On chronos the API sits next to the site under /tmastrangelo/api (nginx proxy),
+// anywhere else (my laptop) it's the backend running on port 9311.
+let API_BASE = location.hostname.endsWith("elon.edu") ? "/tmastrangelo/api" : "http://localhost:9311";
+
+// one function for every API call: api("GET", "/launches") or api("PUT", "/watchitem/3", {note: "hi"})
+// returns the parsed JSON, throws an Error with the backend's message if it wasn't a 2xx
+async function api(method, path, body) {
+    let options = {method: method};
+    if (body !== undefined) {
+        options.headers = {"Content-Type": "application/json"};
+        options.body = JSON.stringify(body);
+    }
+    let response = await fetch(API_BASE + path, options);
+    let data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.message || "Request failed");
+    }
+    return data;
+}
+
+// shown at the top of the page when the API can't be reached
+function showLoadError(error) {
+    console.error(error);
+    let banner = document.createElement("p");
+    banner.className = "note";
+    banner.setAttribute("role", "alert");
+    banner.textContent = "Could not load data from the ORBITAL API (" + error.message + "). Try refreshing the page.";
+    document.querySelector("main").prepend(banner);
+}
+
+// watchlist text comes from the API and users can type notes, so never put it in innerHTML raw
+function escapeHtml(text) {
+    let div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+}
+
 let monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 // turns "go" / "tbd" / "delayed" into the css class + text for a badge

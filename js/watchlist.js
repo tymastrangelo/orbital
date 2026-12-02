@@ -5,7 +5,7 @@
 //   PUT    /watchitem/:id       edit the note on an item
 //   DELETE /watchitem/:id       remove an item
 
-let watchItems = watchItemList;
+let watchItems = [];
 
 
 function showWatchlist() {
@@ -41,12 +41,12 @@ function showWatchlist() {
             <div class="watch-card">
                 <div>
                     <span class="watch-type">${typeLabel}</span>
-                    <h3>${item.title}</h3>
-                    <p>${formatDate(item.date)} / ${item.detail}</p>
-                    ${item.note ? '<p class="watch-note">Note: ' + item.note + '</p>' : ""}
+                    <h3>${escapeHtml(item.title)}</h3>
+                    <p>${formatDate(item.date)} / ${escapeHtml(item.detail)}</p>
+                    ${item.note ? '<p class="watch-note">Note: ' + escapeHtml(item.note) + '</p>' : ""}
                 </div>
                 <div class="watch-actions">
-                    <span class="badge status-${item.badgeStatus}">${item.badge}</span>
+                    <span class="badge status-${item.badgeStatus}">${escapeHtml(item.badge)}</span>
                     <button type="button" class="btn-ghost" onclick="editNote(${item.watchItemId})">Note</button>
                     <button type="button" class="btn-ghost btn-remove" onclick="removeItem(${item.watchItemId})">Remove</button>
                 </div>
@@ -58,7 +58,7 @@ function showWatchlist() {
 
 
 // PUT /watchitem/:id
-function editNote(id) {
+async function editNote(id) {
     let item = watchItems.find(function (w) {
         return w.watchItemId === id;
     });
@@ -68,20 +68,41 @@ function editNote(id) {
         return;
     }
 
-    item.note = newNote.trim();
-    console.log("PUT /watchitem/" + id, item);
+    try {
+        let updated = await api("PUT", "/watchitem/" + id, {note: newNote.trim()});
+        item.note = updated.note;
+    } catch (error) {
+        alert("Could not save the note: " + error.message);
+        return;
+    }
     showWatchlist();
 }
 
 
 // DELETE /watchitem/:id
-function removeItem(id) {
+async function removeItem(id) {
+    try {
+        await api("DELETE", "/watchitem/" + id);
+    } catch (error) {
+        alert("Could not remove that item: " + error.message);
+        return;
+    }
     watchItems = watchItems.filter(function (w) {
         return w.watchItemId !== id;
     });
-    console.log("DELETE /watchitem/" + id);
     showWatchlist();
 }
 
 
-showWatchlist();
+// GET /watchitems
+async function loadWatchlist() {
+    try {
+        watchItems = await api("GET", "/watchitems");
+    } catch (error) {
+        showLoadError(error);
+        return;
+    }
+    showWatchlist();
+}
+
+loadWatchlist();
