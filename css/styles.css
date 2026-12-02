@@ -1287,25 +1287,21 @@ main > .note {
     margin-bottom: var(--s-3);
     overflow: hidden;
     border-radius: var(--radius);
-    /* the JS sets left: N% on the rock. the see-through side borders shrink the box that
-       percentage is measured against, so the rock can never get clipped at either end */
-    border: 0 solid transparent;
-    border-left-width: calc(var(--size, 30px) + 8px);
-    border-right-width: 8px;
     background:
-        repeating-linear-gradient(90deg, var(--line-strong) 0, var(--line-strong) 6px, transparent 6px, transparent 12px) center / 100% 1px no-repeat border-box,
-        var(--bg) border-box;
+        repeating-linear-gradient(90deg, var(--line-strong) 0, var(--line-strong) 6px, transparent 6px, transparent 12px) center / 100% 1px no-repeat,
+        var(--bg);
 }
 
 .neo-rock {
     position: absolute;
     top: 50%;
-    left: 58%;
+    /* --p (0 to 1) slides the rock along the path; the 8px keeps it fully inside the box */
+    left: calc(var(--size, 30px) / 2 + 8px + (100% - var(--size, 30px) - 16px) * var(--p, 0.5));
     width: var(--size, 30px);
     height: var(--size, 30px);
     border-radius: 46% 54% 42% 58% / 52% 44% 56% 48%;
     background: radial-gradient(circle at 35% 30%, #c9b8a6, #6b5d50 55%, #2b241f);
-    transform: translate(-100%, -50%);
+    transform: translate(-50%, -50%);
 }
 
 .neo-size-label {

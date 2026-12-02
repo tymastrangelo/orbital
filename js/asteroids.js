@@ -27,7 +27,7 @@ function showStats() {
 // size of the rock drawing, just rough buckets
 function rockSize(maxDiameter) {
     if (maxDiameter < 50) {
-        return 16;
+        return 20;
     } else if (maxDiameter < 200) {
         return 26;
     } else if (maxDiameter < 500) {
@@ -82,7 +82,7 @@ function showCards() {
                 ${hazardBadge(rock.hazardous, true)}
             </div>
             <div class="neo-visual" aria-hidden="true" style="--size: ${rockSize(rock.maxDiameterM)}px">
-                <span class="neo-rock" style="left: ${percent}%"></span>
+                <span class="neo-rock" style="--p: ${percent / 100}"></span>
             </div>
             <dl class="readout">
                 <div><dt>Closest approach</dt><dd>${escapeHtml(formatDate(rock.approachDate))}</dd></div>
