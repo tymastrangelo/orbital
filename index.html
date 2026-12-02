@@ -3,157 +3,161 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ORBITAL | Command Dashboard</title>
+  <title>Dashboard | ORBITAL</title>
+  <meta name="description" content="ORBITAL is a live mission control dashboard: the next rocket launch countdown, where the ISS is right now, near-Earth asteroids, space weather and NASA's picture of the day.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23070a12'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%232e3d57' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%2338d0f2'/%3E%3Ccircle cx='8' cy='8' r='3' fill='%23ffb020'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
+<body class="dashboard">
+
+<a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
   <a class="brand" href="index.html">
     <span class="brand-mark" aria-hidden="true"><span class="brand-orbit"></span></span>
     <div class="brand-text">
-      <h1 class="brand-name">ORBITAL</h1>
-      <p class="brand-sub">Mission Control Dashboard</p>
+      <p class="brand-name">ORBITAL</p>
+      <p class="brand-sub">Mission Control</p>
     </div>
   </a>
 
   <nav class="main-nav" aria-label="Main">
-    <a href="index.html" class="active" aria-current="page"><span class="nav-code">01</span> Dashboard</a>
-    <a href="launches.html"><span class="nav-code">02</span> Launches</a>
-    <a href="asteroids.html"><span class="nav-code">03</span> Asteroids</a>
-    <a href="watchlist.html"><span class="nav-code">04</span> Watchlist</a>
+    <a href="index.html" class="active" aria-current="page"><span class="nav-code" aria-hidden="true">01</span> Dashboard</a>
+    <a href="launches.html"><span class="nav-code" aria-hidden="true">02</span> Launches</a>
+    <a href="asteroids.html"><span class="nav-code" aria-hidden="true">03</span> Asteroids</a>
+    <a href="watchlist.html"><span class="nav-code" aria-hidden="true">04</span> Watchlist</a>
   </nav>
 
   <div class="header-status">
-    <span class="status-pill"><span class="live-dot"></span><span>Systems nominal</span></span>
-    <span class="utc-clock">09/24/2026 14:00 UTC</span>
+    <span class="status-pill" role="status"><span class="live-dot" aria-hidden="true"></span><span>Connecting</span></span>
+    <span class="utc-clock"></span>
   </div>
 </header>
 
-<div class="ticker" aria-hidden="true">
-  <div class="ticker-track">
-    <div class="ticker-group">
-      <span>Falcon 9 <strong>T-02:14:36</strong></span>
-      <span>ISS altitude <strong>418 km</strong></span>
-      <span>ISS speed <strong>27,580 km/h</strong></span>
-      <span>Kp index <strong>3</strong></span>
-      <span>Solar flare <strong>M1.2</strong></span>
-      <span>Closest NEO <strong>2026 RK4 / 3.2M km</strong></span>
-      <span>Next ISS pass <strong>10/31 7:42 PM EDT</strong></span>
-    </div>
-    <div class="ticker-group">
-      <span>Falcon 9 <strong>T-02:14:36</strong></span>
-      <span>ISS altitude <strong>418 km</strong></span>
-      <span>ISS speed <strong>27,580 km/h</strong></span>
-      <span>Kp index <strong>3</strong></span>
-      <span>Solar flare <strong>M1.2</strong></span>
-      <span>Closest NEO <strong>2026 RK4 / 3.2M km</strong></span>
-      <span>Next ISS pass <strong>10/31 7:42 PM EDT</strong></span>
-    </div>
+<main id="main">
+  <div class="dash-bar">
+    <h1 class="page-title">Dashboard</h1>
+    <p class="dash-meta" id="dash-meta">Launches, the ISS, asteroids, space weather and today's NASA picture.</p>
   </div>
-</div>
-
-<main>
-  <section class="page-intro">
-    <p class="eyebrow">// Sector 01 / Command</p>
-    <h2 class="page-title">Command <span>Center</span></h2>
-    <p class="page-lede">Everything happening above us in one view: the next launch, where the ISS is right now, what is flying past Earth, and how the Sun is behaving.</p>
-  </section>
 
   <div class="dashboard-grid">
 
     <!-- next launch -->
-    <section class="panel panel-launch">
+    <section class="panel panel-launch is-loading" data-panel="launch" aria-labelledby="launch-heading">
       <div class="panel-head">
-        <h3>Next Launch</h3>
-        <span class="panel-tag">Launch feed</span>
+        <h2 id="launch-heading">Next launch</h2>
+        <a class="panel-link" href="launches.html">View all<span class="sr-only"> launches</span></a>
       </div>
-      <p class="mission-name" id="launch-name">Loading...</p>
-      <p class="mission-meta" id="launch-meta"></p>
+      <div class="panel-state">Loading launch feed...</div>
+      <div class="panel-body">
+        <div class="mission">
+          <div class="mission-id">
+            <p class="mission-name" id="launch-name"></p>
+            <p class="mission-meta" id="launch-meta"></p>
+          </div>
+          <p class="launch-status" id="launch-status"></p>
+        </div>
 
-      <div class="countdown" id="countdown">
-        <span class="cd-prefix">T-</span>
-        <div class="cd-unit"><span class="cd-num" id="cd-days">00</span><span class="cd-label">Days</span></div>
-        <div class="cd-unit"><span class="cd-num" id="cd-hours">00</span><span class="cd-label">Hrs</span></div>
-        <div class="cd-unit"><span class="cd-num" id="cd-mins">00</span><span class="cd-label">Min</span></div>
-        <div class="cd-unit"><span class="cd-num" id="cd-secs">00</span><span class="cd-label">Sec</span></div>
+        <div class="countdown" id="countdown" role="timer">
+          <span class="sr-only" id="cd-sr"></span>
+          <div class="cd-clock" id="cd-clock" aria-hidden="true">
+            <span class="cd-prefix">T-</span>
+            <div class="cd-unit"><span class="cd-num" id="cd-days">00</span><span class="cd-label">Days</span></div>
+            <div class="cd-unit"><span class="cd-num" id="cd-hours">00</span><span class="cd-label">Hrs</span></div>
+            <div class="cd-unit"><span class="cd-num" id="cd-mins">00</span><span class="cd-label">Min</span></div>
+            <div class="cd-unit"><span class="cd-num" id="cd-secs">00</span><span class="cd-label">Sec</span></div>
+          </div>
+          <p class="cd-open" id="cd-open" aria-hidden="true" hidden>Liftoff window open</p>
+        </div>
+
+        <p class="launch-time" id="launch-time"></p>
+
+        <ol class="stage-track" id="stage-track" aria-label="Launch progress"></ol>
       </div>
-
-      <ol class="stage-track" id="stage-track"></ol>
-
-      <p class="launch-status" id="launch-status"></p>
     </section>
 
     <!-- ISS location -->
-    <section class="panel panel-iss">
+    <section class="panel panel-iss is-loading" data-panel="iss" aria-labelledby="iss-heading">
       <div class="panel-head">
-        <h3>ISS Location</h3>
-        <span class="panel-tag">Tracking</span>
+        <h2 id="iss-heading">ISS position</h2>
+        <span class="panel-tag" id="iss-time"></span>
       </div>
-      <div class="radar" aria-hidden="true">
-        <span class="radar-sweep"></span>
-        <span class="radar-blip"></span>
+      <div class="panel-state">Loading ISS tracking...</div>
+      <div class="panel-body">
+        <div class="iss-map-wrap">
+          <div class="iss-map" id="iss-map" role="img" aria-label="Map of the ISS position">
+            <span class="iss-map-axis" style="left: 4px" aria-hidden="true">180&deg;W</span>
+            <span class="iss-map-axis" style="right: 4px" aria-hidden="true">180&deg;E</span>
+            <span class="radar-blip" id="iss-blip"></span>
+          </div>
+        </div>
+        <dl class="readout" id="iss-readout"></dl>
       </div>
-      <dl class="readout" id="iss-readout"></dl>
     </section>
 
     <!-- near-earth asteroids -->
-    <section class="panel panel-neo">
+    <section class="panel panel-neo is-loading" data-panel="neo" aria-labelledby="neo-heading">
       <div class="panel-head">
-        <h3>Near-Earth Asteroids Today</h3>
-        <span class="panel-tag">NEO watch</span>
+        <h2 id="neo-heading">Near-Earth asteroids</h2>
+        <a class="panel-link" href="asteroids.html">View all<span class="sr-only"> asteroids</span></a>
       </div>
-      <div class="table-wrap">
-        <table class="data-table table-cards">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Miss Distance</th>
-              <th>Proximity</th>
-              <th>Hazard</th>
-            </tr>
-          </thead>
-          <tbody id="neo-table-body"></tbody>
-        </table>
+      <div class="panel-state">Loading asteroid data...</div>
+      <div class="panel-body">
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="neo-heading">
+          <table class="data-table table-cards">
+            <caption class="sr-only">Closest passes first. The proximity bar is fuller the closer the pass.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col" class="num">Miss distance</th>
+                <th scope="col">Proximity</th>
+                <th scope="col">Hazard</th>
+              </tr>
+            </thead>
+            <tbody id="neo-table-body"></tbody>
+          </table>
+        </div>
       </div>
-      <p class="panel-foot">Proximity bar: the fuller it is, the closer the pass.</p>
     </section>
 
     <!-- space weather -->
-    <section class="panel panel-weather">
+    <section class="panel panel-weather is-loading" data-panel="weather" aria-labelledby="weather-heading">
       <div class="panel-head">
-        <h3>Space Weather</h3>
-        <span class="panel-tag">Solar</span>
+        <h2 id="weather-heading">Space weather</h2>
       </div>
-      <div class="gauge" id="kp-gauge" style="--value: 0">
-        <div class="gauge-readout">
-          <span class="gauge-num" id="kp-num">-</span>
-          <span class="gauge-label">Kp index</span>
+      <div class="panel-state">Loading space weather...</div>
+      <div class="panel-body">
+        <div class="gauge" id="kp-gauge" role="img" aria-label="Kp index" style="--value: 0">
+          <div class="gauge-readout" aria-hidden="true">
+            <span class="gauge-num" id="kp-num">-</span>
+            <span class="gauge-label" id="kp-label">Kp index</span>
+          </div>
         </div>
+        <ul class="stat-list" id="weather-list"></ul>
+        <p class="panel-foot" id="weather-updated"></p>
       </div>
-      <ul class="stat-list" id="weather-list"></ul>
-      <p class="panel-foot" id="weather-updated"></p>
     </section>
 
     <!-- astronomy picture of the day -->
-    <section class="panel panel-apod">
+    <section class="panel panel-apod is-loading" data-panel="apod" aria-labelledby="apod-heading">
       <div class="panel-head">
-        <h3>Astronomy Picture of the Day</h3>
-        <span class="panel-tag">NASA APOD</span>
+        <h2 id="apod-heading">Picture of the day</h2>
+        <span class="panel-tag" id="apod-date"></span>
       </div>
-      <div class="apod-layout">
-        <figure class="apod-frame">
-          <img class="apod-image" id="apod-image" src="" alt="">
-          <figcaption id="apod-caption"></figcaption>
-        </figure>
-        <div class="apod-copy">
-          <p class="apod-date" id="apod-date"></p>
-          <h4 class="apod-title" id="apod-title"></h4>
-          <p id="apod-text"></p>
-          <p class="note">Mock data for now, NASA APOD API comes next.</p>
+      <div class="panel-state">Loading NASA picture of the day...</div>
+      <div class="panel-body">
+        <div class="apod-layout" id="apod-layout">
+          <figure class="apod-frame" id="apod-frame" hidden>
+            <img class="apod-image" id="apod-image" alt="" width="800" height="450" decoding="async">
+            <figcaption id="apod-caption"></figcaption>
+          </figure>
+          <div class="apod-copy" tabindex="0" role="group" aria-labelledby="apod-title">
+            <h3 class="apod-title" id="apod-title"></h3>
+            <p id="apod-text"></p>
+          </div>
         </div>
       </div>
     </section>
@@ -163,7 +167,7 @@
 
 <footer class="site-footer">
   <p><span class="footer-brand">ORBITAL</span>Mission Control Dashboard</p>
-  <p>Planned feeds: NASA APOD / NASA NeoWs / Launch Library 2 / ISS tracking</p>
+  <p>Data: NASA APOD / NASA NeoWs / Launch Library 2 / ISS tracking</p>
 </footer>
 
 <script src="js/common.js"></script>

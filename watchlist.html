@@ -3,19 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ORBITAL | Watchlist</title>
+  <title>Watchlist | ORBITAL</title>
+  <meta name="description" content="Your saved launches and asteroid passes, with notes.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='6' fill='%2348b0ff'/%3E%3Cellipse cx='16' cy='16' rx='14' ry='6' fill='none' stroke='%2348b0ff' stroke-width='2' transform='rotate(-25 16 16)'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/pages.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
   <a class="brand" href="index.html">
     <span class="brand-mark" aria-hidden="true"><span class="brand-orbit"></span></span>
     <div class="brand-text">
-      <h1 class="brand-name">ORBITAL</h1>
+      <p class="brand-name">ORBITAL</p>
       <p class="brand-sub">Mission Control Dashboard</p>
     </div>
   </a>
@@ -28,38 +32,22 @@
   </nav>
 
   <div class="header-status">
-    <span class="status-pill"><span class="live-dot"></span><span>Systems nominal</span></span>
+    <span class="status-pill"><span class="live-dot"></span><span>Connecting</span></span>
     <span class="utc-clock">09/24/2026 14:00 UTC</span>
   </div>
 </header>
 
-<div class="ticker" aria-hidden="true">
-  <div class="ticker-track">
-    <div class="ticker-group">
-      <span>Saved events <strong>3</strong></span>
-      <span>Next up <strong>Falcon 9 / 11/02</strong></span>
-      <span>Hazard alert <strong>(2019 PD2) / 10/30</strong></span>
-      <span>ISS pass <strong>Elon, NC / 10/31 7:42 PM</strong></span>
-    </div>
-    <div class="ticker-group">
-      <span>Saved events <strong>3</strong></span>
-      <span>Next up <strong>Falcon 9 / 11/02</strong></span>
-      <span>Hazard alert <strong>(2019 PD2) / 10/30</strong></span>
-      <span>ISS pass <strong>Elon, NC / 10/31 7:42 PM</strong></span>
-    </div>
-  </div>
-</div>
-
-<main>
+<main id="main">
   <section class="page-intro">
     <p class="eyebrow">// Sector 04 / Personal log</p>
-    <h2 class="page-title">My <span>Watchlist</span></h2>
+    <h1 class="page-title">My <span>Watchlist</span></h1>
     <p class="page-lede">Events you have saved will show up here. Add a note or remove anything you no longer care about.</p>
   </section>
 
-  <ol class="timeline" id="watchlist">
+  <p id="watch-loading" class="note">Loading your watchlist...</p>
+  <ol class="timeline" id="watchlist" tabindex="-1">
 
-    <li class="watch-item" id="watch-add">
+    <li class="watch-item" id="watch-add" hidden>
       <div class="watch-add">
         <p>Want to track more? Save events from the launch manifest or the asteroid list.</p>
         <div class="watch-links">
@@ -74,11 +62,12 @@
 
 <footer class="site-footer">
   <p><span class="footer-brand">ORBITAL</span>Mission Control Dashboard</p>
-  <p>Planned feeds: NASA APOD / NASA NeoWs / Launch Library 2 / ISS tracking</p>
+  <p>Data: NASA APOD / NASA NeoWs / Launch Library 2 / ISS tracking</p>
 </footer>
 
 <script src="js/common.js"></script>
-<script src="js/watchlist.js"></script>
+<script src="js/ui.js" defer></script>
+<script src="js/watchlist.js" defer></script>
 
 </body>
 </html>

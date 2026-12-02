@@ -3,19 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ORBITAL | Launches</title>
+  <title>Launches | ORBITAL</title>
+  <meta name="description" content="Upcoming rocket launches, who is flying them, and whether they are cleared to go.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='6' fill='%2348b0ff'/%3E%3Cellipse cx='16' cy='16' rx='14' ry='6' fill='none' stroke='%2348b0ff' stroke-width='2' transform='rotate(-25 16 16)'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/pages.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
   <a class="brand" href="index.html">
     <span class="brand-mark" aria-hidden="true"><span class="brand-orbit"></span></span>
     <div class="brand-text">
-      <h1 class="brand-name">ORBITAL</h1>
+      <p class="brand-name">ORBITAL</p>
       <p class="brand-sub">Mission Control Dashboard</p>
     </div>
   </a>
@@ -28,45 +32,24 @@
   </nav>
 
   <div class="header-status">
-    <span class="status-pill"><span class="live-dot"></span><span>Systems nominal</span></span>
+    <span class="status-pill"><span class="live-dot"></span><span>Connecting</span></span>
     <span class="utc-clock">09/24/2026 14:00 UTC</span>
   </div>
 </header>
 
-<div class="ticker" aria-hidden="true">
-  <div class="ticker-track">
-    <div class="ticker-group">
-      <span>Falcon 9 <strong>T-02:14:36</strong></span>
-      <span>Electron <strong>Window TBD</strong></span>
-      <span>Vulcan Centaur <strong>Delayed</strong></span>
-      <span>Launches this week <strong>3</strong></span>
-      <span>ISS altitude <strong>418 km</strong></span>
-      <span>Kp index <strong>3</strong></span>
-    </div>
-    <div class="ticker-group">
-      <span>Falcon 9 <strong>T-02:14:36</strong></span>
-      <span>Electron <strong>Window TBD</strong></span>
-      <span>Vulcan Centaur <strong>Delayed</strong></span>
-      <span>Launches this week <strong>3</strong></span>
-      <span>ISS altitude <strong>418 km</strong></span>
-      <span>Kp index <strong>3</strong></span>
-    </div>
-  </div>
-</div>
-
-<main>
+<main id="main">
   <section class="page-intro">
     <p class="eyebrow">// Sector 02 / Launch manifest</p>
-    <h2 class="page-title">Upcoming <span>Launches</span></h2>
+    <h1 class="page-title">Upcoming <span>Launches</span></h1>
     <p class="page-lede">Every scheduled liftoff on the board, who is flying it, and whether it is cleared to go.</p>
   </section>
 
   <div class="toolbar">
-    <div class="search-bar">
-      <input type="text" id="launch-search" placeholder="Search by rocket or provider..." aria-label="Search launches">
-      <button type="button" id="search-btn">Search</button>
-    </div>
-    <div class="chip-row" id="provider-chips"></div>
+    <form class="search-bar" id="launch-form" role="search">
+      <input type="search" id="launch-search" placeholder="Search by rocket or provider..." aria-label="Search launches" autocomplete="off">
+      <button type="submit" id="search-btn">Search</button>
+    </form>
+    <div class="chip-row" id="provider-chips" role="group" aria-label="Filter by provider"></div>
   </div>
 
   <div class="stat-strip">
@@ -76,22 +59,25 @@
     <div class="stat stat-bad"><span class="stat-num" id="stat-delayed">0</span><span class="stat-label">Delayed</span></div>
   </div>
 
+  <p id="result-count" role="status" class="sr-only"></p>
+
   <section class="panel">
     <div class="panel-head">
       <h3>Launch Manifest</h3>
-      <span class="panel-tag">Next 3 weeks</span>
+      <span class="panel-tag">Upcoming</span>
     </div>
     <div class="table-wrap">
       <table class="data-table table-cards">
+        <caption class="sr-only">Upcoming launches</caption>
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Rocket</th>
-            <th>Mission</th>
-            <th>Provider</th>
-            <th>Location</th>
-            <th>Status</th>
-            <th></th>
+            <th scope="col">Date</th>
+            <th scope="col">Rocket</th>
+            <th scope="col">Mission</th>
+            <th scope="col">Provider</th>
+            <th scope="col">Location</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="sr-only">Watch</span></th>
           </tr>
         </thead>
         <tbody id="launch-table-body"></tbody>
@@ -102,11 +88,12 @@
 
 <footer class="site-footer">
   <p><span class="footer-brand">ORBITAL</span>Mission Control Dashboard</p>
-  <p>Planned feeds: NASA APOD / NASA NeoWs / Launch Library 2 / ISS tracking</p>
+  <p>Data: NASA APOD / NASA NeoWs / Launch Library 2 / ISS tracking</p>
 </footer>
 
 <script src="js/common.js"></script>
-<script src="js/launches.js"></script>
+<script src="js/ui.js" defer></script>
+<script src="js/launches.js" defer></script>
 
 </body>
 </html>

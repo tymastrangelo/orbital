@@ -28,7 +28,14 @@ function showStats() {
 }
 
 
-// one chip per provider, so a new provider in the data gets a chip automatically
+// "2026-12-02T18:30:00Z" -> "Dec 2, 18:30 UTC"
+function formatLaunchTime(iso) {
+    let d = new Date(iso);
+    return monthNames[d.getUTCMonth()] + " " + d.getUTCDate() + ", " + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + " UTC";
+}
+
+
+// one chip per provider, built once; clicking only toggles the active state
 function buildChips() {
     let providers = ["All"];
     launches.forEach(function (launch) {
@@ -44,13 +51,16 @@ function buildChips() {
         let chip = document.createElement("button");
         chip.type = "button";
         chip.className = "chip";
-        if (provider === activeProvider) {
-            chip.classList.add("chip-active");
-        }
         chip.textContent = provider;
+        chip.setAttribute("aria-pressed", provider === activeProvider ? "true" : "false");
+        chip.classList.toggle("chip-active", provider === activeProvider);
         chip.addEventListener("click", function () {
             activeProvider = provider;
-            buildChips();
+            chipRow.querySelectorAll(".chip").forEach(function (c) {
+                let on = c === chip;
+                c.classList.toggle("chip-active", on);
+                c.setAttribute("aria-pressed", on ? "true" : "false");
+            });
             showTable();
         });
         chipRow.appendChild(chip);
@@ -58,11 +68,19 @@ function buildChips() {
 }
 
 
+function watchButton(launch, saved) {
+    if (saved) {
+        return '<a class="btn-ghost" href="watchlist.html">Saved - view</a>';
+    }
+    let label = escapeHtml("Watch " + launch.rocket + " " + launch.mission);
+    return '<button type="button" class="btn-ghost" data-id="' + Number(launch.launchId) + '" aria-label="' + label + '">+ Watch</button>';
+}
+
+
 function showTable() {
     let search = document.getElementById("launch-search").value.toLowerCase().trim();
     let tbody = document.getElementById("launch-table-body");
-    tbody.innerHTML = "";
-
+    let rows = "";
     let shown = 0;
 
     launches.forEach(function (launch) {
@@ -76,26 +94,25 @@ function showTable() {
         }
 
         let saved = savedIds.includes(launch.launchId);
-
-        let row = document.createElement("tr");
-        row.innerHTML = `
-            <td data-label="Date">${formatDate(launch.launchDate)}</td>
-            <td class="obj-name" data-label="Rocket">${launch.rocket}</td>
-            <td data-label="Mission">${launch.mission}</td>
-            <td data-label="Provider">${launch.provider}</td>
-            <td data-label="Location">${launch.location}</td>
+        rows += `<tr>
+            <td data-label="Date">${escapeHtml(formatLaunchTime(launch.launchDate))}</td>
+            <td class="obj-name" data-label="Rocket">${escapeHtml(launch.rocket)}</td>
+            <td data-label="Mission">${escapeHtml(launch.mission)}</td>
+            <td data-label="Provider">${escapeHtml(launch.provider)}</td>
+            <td data-label="Location">${escapeHtml(launch.location)}</td>
             <td data-label="Status">${launchBadge(launch.status)}</td>
-            <td data-label="Watch">
-                <button type="button" class="btn-ghost" onclick="saveLaunch(${launch.launchId}, this)" ${saved ? "disabled" : ""}>${saved ? "Saved" : "+ Watch"}</button>
-            </td>
-        `;
-        tbody.appendChild(row);
+            <td data-label="Watch">${watchButton(launch, saved)}</td>
+        </tr>`;
         shown++;
     });
 
     if (shown === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="empty-row">No launches match that search.</td></tr>';
+        let msg = launches.length === 0 ? "No upcoming launches right now." : "No launches match that search.";
+        rows = '<tr><td colspan="7" class="empty-row">' + msg
+            + (launches.length > 0 ? ' <a href="#" id="clear-search">Clear search</a>' : "") + '</td></tr>';
     }
+    tbody.innerHTML = rows;
+    document.getElementById("result-count").textContent = shown + (shown === 1 ? " launch shown" : " launches shown");
 }
 
 
@@ -105,6 +122,9 @@ async function saveLaunch(id, button) {
     let launch = launches.find(function (l) {
         return l.launchId === id;
     });
+    if (!launch || button.getAttribute("aria-disabled") === "true") {
+        return;
+    }
 
     let badge = "TBD";
     let badgeStatus = "warn";
@@ -127,37 +147,63 @@ async function saveLaunch(id, button) {
         note: ""
     };
 
-    button.disabled = true;
+    button.setAttribute("aria-disabled", "true");
     try {
         await api("POST", "/watchitem", body);
     } catch (error) {
-        button.disabled = false;
-        alert("Could not save to your watchlist: " + error.message);
+        button.removeAttribute("aria-disabled");
+        toast("Could not save to your watchlist: " + error.message);
         return;
     }
 
     savedIds.push(id);
-    button.textContent = "Saved";
+    let link = document.createElement("a");
+    link.className = "btn-ghost";
+    link.href = "watchlist.html";
+    link.textContent = "Saved - view";
+    button.replaceWith(link);
+    announce(launch.rocket + " " + launch.mission + " saved to your watchlist");
 }
 
 
 document.getElementById("launch-search").addEventListener("input", showTable);
-document.getElementById("search-btn").addEventListener("click", showTable);
+document.getElementById("launch-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    showTable();
+});
+
+// one listener for every +Watch button and the clear-search link
+document.getElementById("launch-table-body").addEventListener("click", function (e) {
+    if (e.target.id === "clear-search") {
+        e.preventDefault();
+        let box = document.getElementById("launch-search");
+        box.value = "";
+        showTable();
+        box.focus();
+        return;
+    }
+    let button = e.target.closest("button[data-id]");
+    if (button) {
+        saveLaunch(Number(button.dataset.id), button);
+    }
+});
 
 async function loadLaunches() {
+    document.getElementById("launch-table-body").innerHTML = '<tr><td colspan="7" class="empty-row">Loading launches...</td></tr>';
     try {
         launches = await api("GET", "/launches");
-        // launches already on the watchlist show as Saved
-        let watchItems = await api("GET", "/watchitems");
-        savedIds = watchItems.filter(function (w) {
-            return w.type === "launch";
-        }).map(function (w) {
-            return w.refId;
-        });
     } catch (error) {
+        document.getElementById("launch-table-body").innerHTML = "";
         showLoadError(error);
         return;
     }
+    // already-saved launches show "Saved - view"; if this fails the page still works
+    let watchItems = await api("GET", "/watchitems").catch(function () { return []; });
+    savedIds = watchItems.filter(function (w) {
+        return w.type === "launch";
+    }).map(function (w) {
+        return w.refId;
+    });
 
     showStats();
     buildChips();
